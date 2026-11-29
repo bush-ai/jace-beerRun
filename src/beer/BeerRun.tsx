@@ -204,8 +204,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     }
   }
 
-  const siteUrl = new URL('.', window.location.href).href
-  const shareText = `🍺 ${hud.beers} ${hud.beers===1?'beer':'beers'}, ${hud.distance}m in Jace Beer Run!\nCan you beat my score?\n\nPlay here: ${siteUrl}\n#JaceBeerRun`
+  const shareText = `Jace Beer Run\n\n🍺 ${hud.beers} ${hud.beers===1?'Beer':'Beers'} | 🏃 ${hud.distance} ${hud.distance===1?'Meter':'Meters'}\n\nPlay here: https://bush-ai.github.io/jace-beerRun/\n\n#JaceBeerRun`
   const shareUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({text:shareText})}`
 
   return <main className="arcade beer-page">
