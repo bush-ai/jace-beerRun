@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env*
+*.local
+research/
+archives/
+.npm-cache/
+myImages/
+outputs/

@@ -1,0 +1,353 @@
+{
+  "classification": "fictional",
+  "sources": [],
+  "organizations": [
+    {
+      "id": "bush",
+      "name": "Telluride Bush"
+    },
+    {
+      "id": "arc",
+      "name": "Arcade Athletic"
+    },
+    {
+      "id": "sponsor",
+      "name": "Shelf Stable Energy"
+    }
+  ],
+  "characters": [
+    {
+      "id": "rook",
+      "name": "Rook",
+      "role": "Main AR",
+      "organization": "bush",
+      "salary": 650,
+      "contract": "Through Day 12",
+      "morale": 75
+    },
+    {
+      "id": "patch",
+      "name": "Patch",
+      "role": "Flex",
+      "organization": "bush",
+      "salary": 550,
+      "contract": "Through Day 12",
+      "morale": 68
+    },
+    {
+      "id": "dial",
+      "name": "Dial",
+      "role": "Entry SMG",
+      "organization": "bush",
+      "salary": 500,
+      "contract": "Through Day 12",
+      "morale": 71
+    },
+    {
+      "id": "glint",
+      "name": "Glint",
+      "role": "Support SMG",
+      "organization": "bush",
+      "salary": 450,
+      "contract": "Through Day 12",
+      "morale": 73
+    },
+    {
+      "id": "moss",
+      "name": "Moss",
+      "role": "Team manager",
+      "organization": "bush",
+      "salary": 0,
+      "contract": "Staff",
+      "morale": 80
+    }
+  ],
+  "relationships": [
+    {
+      "character": "rook",
+      "score": 55
+    },
+    {
+      "character": "moss",
+      "score": 70
+    }
+  ],
+  "events": [
+    {
+      "id": "scrim",
+      "sender": "rook",
+      "title": "The scrim invoice",
+      "dialogue": "The practice room wants payment up front. Apparently ‘we’re good for it’ is no longer a payment method.",
+      "day": 1,
+      "choices": [
+        {
+          "id": "pay",
+          "label": "Book the room · $900",
+          "effect": {
+            "stats": {
+              "budget": -900,
+              "morale": 8
+            },
+            "flags": [
+              "booked"
+            ],
+            "relationships": {
+              "rook": 10
+            },
+            "followups": [
+              {
+                "event": "receipt",
+                "delay": 2
+              }
+            ],
+            "news": "Bush books extra practice ahead of the opener."
+          }
+        },
+        {
+          "id": "pass",
+          "label": "Run practice online",
+          "effect": {
+            "stats": {
+              "morale": -4,
+              "chaos": 7
+            }
+          }
+        }
+      ],
+      "priority": 20
+    },
+    {
+      "id": "sponsor",
+      "sender": "sponsor",
+      "title": "A very specific sponsor",
+      "dialogue": "Shelf Stable Energy will pay for one stream. Their only requirement is that the entire roster say ‘room temperature hits different’ on camera.",
+      "day": 1,
+      "choices": [
+        {
+          "id": "sign",
+          "label": "Sign the activation · +$2,400",
+          "effect": {
+            "stats": {
+              "budget": 2400,
+              "chaos": 8
+            },
+            "flags": [
+              "sponsored"
+            ]
+          }
+        },
+        {
+          "id": "decline",
+          "label": "Decline the activation",
+          "effect": {
+            "stats": {
+              "reputation": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "sender": "moss",
+      "title": "The receipt has a sequel",
+      "dialogue": "The room is booked. The venue also sent a photo of a folding chair labeled ‘Premium Coaching Station’.",
+      "day": 1,
+      "choices": [
+        {
+          "id": "share",
+          "label": "Post the chair",
+          "effect": {
+            "stats": {
+              "fans": 8,
+              "chaos": 5
+            },
+            "news": "The Premium Coaching Station has a fan account."
+          }
+        },
+        {
+          "id": "keep",
+          "label": "Keep it in the team chat",
+          "effect": {
+            "stats": {
+              "morale": 4
+            }
+          }
+        }
+      ],
+      "scheduledOnly": true,
+      "conditions": [
+        {
+          "kind": "flag",
+          "id": "booked"
+        }
+      ]
+    },
+    {
+      "id": "trade",
+      "sender": "arc",
+      "title": "An offer for Patch",
+      "dialogue": "Arcade Athletic offers cash for Patch. They would like an answer before they accidentally tweet the graphic.",
+      "day": 2,
+      "choices": [
+        {
+          "id": "trade",
+          "label": "Transfer Patch · +$1,800",
+          "effect": {
+            "stats": {
+              "budget": 1800,
+              "morale": -10
+            },
+            "remove": [
+              "patch"
+            ],
+            "flags": [
+              "traded"
+            ]
+          }
+        },
+        {
+          "id": "stay",
+          "label": "Keep Patch on the roster",
+          "effect": {
+            "stats": {
+              "morale": 5
+            },
+            "relationships": {
+              "patch": 12
+            }
+          }
+        }
+      ],
+      "conditions": [
+        {
+          "kind": "member",
+          "id": "patch"
+        }
+      ]
+    },
+    {
+      "id": "clip",
+      "sender": "dial",
+      "title": "The clip is doing numbers",
+      "dialogue": "A twelve-second clip of Dial arguing with a vending machine has outrun every team announcement this season.",
+      "day": 3,
+      "choices": [
+        {
+          "id": "brand",
+          "label": "Make it a sponsor clip",
+          "effect": {
+            "stats": {
+              "fans": 12,
+              "budget": 500
+            },
+            "news": "Dial secures a rematch with the vending machine."
+          },
+          "conditions": [
+            {
+              "kind": "flag",
+              "id": "sponsored"
+            }
+          ]
+        },
+        {
+          "id": "ignore",
+          "label": "Let the clip run its course",
+          "effect": {
+            "stats": {
+              "chaos": -5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gear",
+      "sender": "moss",
+      "title": "The backup headset",
+      "dialogue": "The spare headset only works if you hold the cable at a very specific angle. Rook has started calling it an ergonomics exercise.",
+      "day": 4,
+      "choices": [
+        {
+          "id": "replace",
+          "label": "Replace it · $300",
+          "effect": {
+            "stats": {
+              "budget": -300,
+              "morale": 5
+            }
+          }
+        },
+        {
+          "id": "reuse",
+          "label": "Keep the spare on hand",
+          "effect": {
+            "stats": {
+              "chaos": 3
+            }
+          }
+        }
+      ],
+      "probability": 0.65,
+      "repeatable": true
+    },
+    {
+      "id": "final",
+      "sender": "moss",
+      "title": "Send the opening-day report",
+      "dialogue": "The opener is tomorrow. The league needs your roster and a short statement. Please keep the folding chair out of the statement.",
+      "day": 6,
+      "choices": [
+        {
+          "id": "submit",
+          "label": "Submit the report",
+          "effect": {
+            "stats": {
+              "reputation": 4
+            },
+            "flags": [
+              "submitted"
+            ],
+            "news": "Bush submits its opening-day roster."
+          }
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "steady",
+      "title": "Ready for the opener",
+      "dialogue": "The report is in and the team still wants to queue together. That counts as a good week.",
+      "conditions": [
+        {
+          "kind": "flag",
+          "id": "submitted"
+        },
+        {
+          "kind": "stat",
+          "id": "morale",
+          "min": 70
+        }
+      ]
+    },
+    {
+      "id": "scrappy",
+      "title": "See you in the lobby",
+      "dialogue": "The report is in. The roster has questions, the fans have memes, and tomorrow you play anyway.",
+      "conditions": [
+        {
+          "kind": "flag",
+          "id": "submitted"
+        }
+      ]
+    }
+  ],
+  "news": [
+    {
+      "id": "front-office",
+      "title": "Bush front office opens ahead of the season.",
+      "day": 1
+    }
+  ]
+}

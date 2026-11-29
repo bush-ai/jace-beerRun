@@ -1,0 +1,73 @@
+.beer-page .arc-shell{padding-bottom:18px}
+.beer-hud{display:grid;grid-template-columns:repeat(3,1fr) 1.5fr;gap:6px;margin-bottom:8px}
+.beer-hud>div{background:#241a34;border:1px solid #654674;border-radius:7px;padding:7px 10px;min-width:0}
+.beer-hud span,.beer-hud label{display:block;color:#e7cce8;font:750 clamp(.64rem,1.3vw,.78rem) ui-monospace,monospace;text-transform:uppercase}
+.beer-hud strong{display:block;color:#fff3e7;font-size:clamp(.92rem,2vw,1.24rem);line-height:1.2;margin-top:3px}
+.beer-hud .beer-target{border-color:#a7bd5f}
+.beer-target strong{color:var(--lime)}
+.beer-meter meter{width:100%;height:16px;accent-color:var(--lime)}
+.beer-meter meter::-webkit-meter-optimum-value{background:var(--lime)}
+.beer-viewport{position:relative;isolation:isolate;overflow:hidden;border:3px solid #6e5085;border-radius:10px;background:#301e3c;aspect-ratio:24/11;touch-action:none}
+.beer-viewport canvas{display:block;width:100%;height:100%}
+.beer-sprite{position:absolute;left:12.5%;top:81%;width:7.4%;height:22%;transform:translate(-50%,-100%);pointer-events:none;opacity:var(--flicker,1)}
+.beer-actor{position:absolute;inset:0;transform:scaleX(var(--face,1)) rotate(var(--tilt,0deg));transform-origin:50% 92%}
+.beer-actor img{position:absolute;left:50%;bottom:-3.5%;height:106%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
+.beer-jace{transform-origin:50% 95%;z-index:1}
+.beer-can{display:none;position:absolute;z-index:2;left:70%;top:34%;width:20%;height:26%;font:900 clamp(.36rem,1vw,.7rem) system-ui;text-align:center;color:#321a39;background:#ff9b52;border:2px solid #29152c;border-radius:4px}
+.beer-sprite[data-form=run] .beer-jace{animation:beer-stride .38s ease-in-out infinite}
+.beer-sprite[data-form=jump] .beer-jace{rotate:-6deg}
+.beer-sprite[data-form=stumble] .beer-actor{rotate:-22deg}
+.beer-sprite[data-form=duck] .beer-actor{scale:1 .51}
+.beer-sprite[data-form=drink] .beer-can{display:block;animation:beer-sip .24s ease-out both}
+.beer-sprite[data-form=drink] .beer-jace{rotate:-8deg}
+.beer-sprite[data-form=sit] .beer-actor{scale:1 .82;translate:0 3%}
+.beer-sprite[data-form=crash] .beer-actor{animation:beer-fall .32s ease-out forwards}
+.beer-sprite[data-ghost=true]{filter:drop-shadow(9px 2px 0 #8d78eb88) drop-shadow(-8px 0 0 #ff84a666)}
+.beer-sprite[data-buzz=true] .beer-jace{filter:drop-shadow(0 0 3px #ffc46d)}
+.beer-popup{position:absolute;z-index:2;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg);color:var(--lime);font:italic 950 clamp(.74rem,2.5vw,1.65rem) Impact,system-ui,sans-serif;text-shadow:2px 2px #25112c,-1px -1px #25112c}
+.beer-overlay{position:absolute;inset:0;display:grid;place-items:center;background:#180e2160;padding:10px}
+.beer-overlay--crash{animation:beer-reveal .32s ease-out both}
+.beer-card{width:min(100%,440px);background:#221629ed;border:2px solid #a46aa5;border-radius:12px;box-shadow:5px 6px #110d1ad0;text-align:center;padding:clamp(8px,3vw,21px)}
+.beer-card h2{font:italic 950 clamp(1.25rem,4.7vw,2.7rem)/1 Impact,"Arial Black",sans-serif;text-transform:uppercase;margin:5px 0}
+.beer-card p{font-size:clamp(.76rem,2.4vw,1rem);line-height:1.28;color:#f4e4eb;margin:6px 0 10px}
+.beer-keys{font-size:.82rem;text-align:center;margin-top:10px}
+.beer-keys kbd{background:#2c2139;border:1px solid #664c78;border-radius:3px;padding:2px 4px;color:#fff}
+.beer-keys span{color:var(--lime);padding:0 6px}
+@keyframes beer-stride{
+  0%,100%{rotate:-3deg;scale:1.025 .97}
+  25%,75%{translate:0 -5%;scale:.98 1.02}
+  50%{rotate:3deg;scale:1.025 .97}
+}
+@keyframes beer-sip{from{translate:18% 42%;rotate:5deg}to{translate:-40% -26%;rotate:31deg}}
+@keyframes beer-fall{to{transform:rotate(-86deg) translate(14%,5%)}}
+@keyframes beer-reveal{from{opacity:0}to{opacity:1}}
+@media(max-width:620px){
+  .beer-viewport{aspect-ratio:16/11}
+  .beer-sprite{width:11.1%}
+  .beer-hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .beer-hud>div{padding:4px 7px}
+  .beer-card .arc-btn{padding:4px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .beer-page *{animation:none!important;transition:none!important}
+  .beer-sprite[data-form=crash] .beer-actor{transform:rotate(-86deg)}
+}
+/* Game controls match the Bush Arcade palette. */
+.beer-hud>div{background:#101329;border-color:#504173}
+.beer-hud span,.beer-hud label{font-family:"Quicksand","Trebuchet MS",sans-serif;color:#d6c8f2}
+.beer-hud strong{color:#f5f8ff}
+.beer-meter meter{accent-color:#68f4ff}
+.beer-meter meter::-webkit-meter-optimum-value{background:#68f4ff}
+.beer-viewport{border-color:#ae4fa2;background:#10132c;box-shadow:0 0 22px #cd32b533}
+.beer-card{background:#0b1023ed;border-color:#e34cc3;box-shadow:5px 6px #050817d0,0 0 26px #df33b83b}
+.beer-popup{color:#7df8ff;text-shadow:2px 2px #50144c,-1px -1px #50144c}
+.beer-keys kbd{background:#17162e;border-color:#654783}
+.beer-can{background:#f75bd2;color:#71f7ff}
+.beer-sprite[data-buzz=true] .beer-jace{filter:drop-shadow(0 0 3px #ff4ed4)}
+.beer-ending{position:absolute;inset:0;z-index:4;background:#090b17;animation:beer-reveal .55s ease-out both}
+.beer-ending-video{width:100%;height:100%;object-fit:contain}
+.beer-skip{position:absolute;right:12px;bottom:12px;background:#101329d9}
+.beer-dialogue-slot{height:58px;display:flex;align-items:center;justify-content:center;margin:3px 0 8px}
+.beer-dialogue{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:min(100%,420px);max-height:50px;padding:7px 14px;border:2px solid #72eafa;border-radius:12px;background:#15132d;color:#fff;font:700 clamp(.88rem,2vw,1rem)/1.25 "Quicksand","Trebuchet MS",sans-serif;text-align:center;box-shadow:0 3px #c538ac}
+.beer-share{display:inline-block;margin-left:8px;text-decoration:none}
+.beer-share:focus-visible{outline:2px solid #69f5ff;outline-offset:3px}

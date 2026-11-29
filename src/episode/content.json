@@ -1,0 +1,46 @@
+{
+  "classification": "fictional",
+  "title": "Mook Wants Out.",
+  "opening": "Roster’s locked. Scrims are booked. For once, I can eat my noodles while they’re hot.",
+  "call": "Arcade Athletic offered me two grand. They sent a contract with a watermark and everything.",
+  "ask": "Can the Bush get me close? I’d rather stay. I just can’t pay rent in team hoodies.",
+  "contact": "They quoted $2,000 WITH the signing bonus. Offer $1,600 and throw in travel. Also, please stop using my budget sheet as a mousepad.",
+  "dealWithoutTravel": "Two grand and I get to keep my hoodie? Deal. I was already packing it under ‘office supplies.’",
+  "outcomes": {
+    "deal": {
+      "title": "The Bush stays bushy.",
+      "effect": "DEAL!",
+      "reaction": "Wait. Travel included? You just saved me a six-hour bus ride with a guy selling shrimp out of a cooler.",
+      "payoff": "Mook signs. Jace cautiously uncrosses “roster” off the disaster whiteboard.",
+      "last": "The victory toast is tap water. Nobody checks if it’s in the budget."
+    },
+    "overpay": {
+      "title": "We own one chair now.",
+      "effect": "KA-CHING!",
+      "reaction": "Wait. That’s your FIRST offer? I accept before you develop object permanence.",
+      "payoff": "Mook signs. The finance app immediately puts the gaming chairs up for auction.",
+      "last": "At tomorrow’s scrim, the team stands for the national anthem. And the next six maps."
+    },
+    "low": {
+      "title": "Left on read.",
+      "effect": "CLICK.",
+      "reaction": "Is this my raise or the amount you’re charging me for the team hoodie?",
+      "payoff": "Mook hangs up. An Arcade Athletic graphic appears before the dial tone finishes.",
+      "last": "They’ve used a picture of the wrong Mook. He retweets it anyway."
+    },
+    "bluff": {
+      "title": "The screenshot has receipts.",
+      "effect": "EXPOSED!",
+      "reaction": "Jace. They just sent me a screenshot of you asking if their GM was single. You never called about my offer.",
+      "payoff": "Mook forwards the screenshot to the team chat. Jace gets promoted to Head of Networking.",
+      "last": "The screenshot gets professionally framed. It’s the only thing the Bush can still afford to frame."
+    },
+    "ignore": {
+      "title": "You muted the wrong thing.",
+      "effect": "VIRAL!",
+      "reaction": "@ChallengersWire: Mook’s status just changed to ‘open to work.’ Bush HQ has apparently changed its status to ‘phone face down.’",
+      "payoff": "The feed goes feral. Even the account for the team’s folding chair weighs in.",
+      "last": "@OfficialBushChair: I’ve supported this organization longer than anyone. Respect my decision."
+    }
+  }
+}

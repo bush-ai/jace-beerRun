@@ -1,0 +1,37 @@
+.bush-home{padding-bottom:32px}
+.home-heading{padding:clamp(18px,4vw,40px) 0 18px}
+.home-heading h1,.home-copy strong{font-family:Impact,"Arial Black",sans-serif;font-weight:950;font-style:italic;text-transform:uppercase;line-height:.95}
+.home-heading h1{font-size:clamp(2.44rem,7vw,5.85rem);margin-bottom:8px;letter-spacing:.005em}
+.home-heading em{color:var(--lime)}
+.home-heading p{color:#d9c8e4}
+.home-game{position:relative;isolation:isolate;display:block;overflow:hidden;width:100%;min-height:clamp(320px,44vw,485px);border:2px solid #8c629f;border-radius:16px;background:#362447;color:var(--paper);text-align:left;box-shadow:0 9px #100b16;transition:border-color .2s,transform .2s}
+.home-game:hover{border-color:var(--lime);transform:translateY(-3px)}
+.home-game:active{transform:translateY(2px)}
+.home-game:focus-visible{outline-color:var(--lime)}
+.home-art{position:absolute;inset:0;z-index:-2;background:url('./art/miami-background.png') center 53%/cover;transition:transform .35s}
+.home-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1c0f2aef 0%,#251333cc 31%,#25133348 67%,#1c0e2b12)}
+.home-game:hover .home-art{transform:scale(1.025)}
+.home-copy{display:grid;justify-items:start;gap:13px;padding:clamp(18px,5vw,56px);position:relative}
+.home-copy strong{display:block;font-size:clamp(2.65rem,9vw,7.4rem);color:#fff7df;text-shadow:3px 3px #8a427c,6px 6px #1b112c}
+.home-description{color:#f6e5f2;max-width:34ch;line-height:1.35}
+.home-play{display:inline-flex;align-items:center;gap:10px;padding:9px 15px;border:2px solid #29231f;border-radius:7px;background:var(--lime);color:#1f2220;box-shadow:0 4px #546d35;font-weight:950}
+.home-character{position:absolute;bottom:9%;right:12%;width:clamp(122px,29%,314px);transform:rotate(7deg);filter:drop-shadow(8px 10px #22132c99);z-index:-1}
+.home-character img{display:block;width:100%}
+@media(max-width:620px){.home-character{right:3%;bottom:15%;width:35%;opacity:.9}.home-description{max-width:24ch}.home-copy{gap:11px}.home-art{background-position:60% center}}
+@media(prefers-reduced-motion:reduce){.bush-home *{animation:none!important;transition:none!important}.home-game:hover{transform:none}}
+.home-heading{display:flex;align-items:end;min-height:clamp(185px,25vw,295px);margin:24px 0 20px;padding:clamp(18px,3vw,34px);border:1px solid #98479a;border-radius:14px;overflow:hidden;background:linear-gradient(90deg,#080d20ef 0%,#100d29a8 55%,#180a2c24 100%),url('./art/banner.jpg') center/cover;box-shadow:0 0 32px #c42faa22}
+.home-heading h1{margin-top:8px;text-shadow:3px 3px #631957}
+.home-heading em{color:#75f4ff}
+.home-heading p{color:#f2e2fa}
+.home-game{border-color:#8b438e;box-shadow:0 8px #050817,0 0 24px #c532b323}
+.home-game:hover{border-color:#70f5ff}
+.home-art:after{background:linear-gradient(90deg,#080d20f2 0%,#10102cdb 32%,#1b10365c 68%,#120a2720)}
+.home-copy strong{text-shadow:3px 3px #e32eb1,6px 6px #102a60}
+.home-play{background:#67eff9;color:#071523;box-shadow:0 4px #246d92}
+.home-character{filter:drop-shadow(8px 10px #140b2caa)}
+@media(max-width:620px){.home-heading{min-height:170px;margin-top:16px;background-position:center,60% center}}
+.home-heading h1,.home-copy strong{font-family:"Quicksand","Trebuchet MS",sans-serif;font-style:normal;font-weight:700;letter-spacing:-.045em;line-height:1}
+.home-heading h1{text-transform:none}
+.home-copy strong{text-transform:none;font-size:clamp(2.5rem,8vw,6.5rem)}
+.home-game{margin-top:clamp(20px,5vw,48px);min-height:clamp(380px,54vw,570px)}
+.home-copy h1{font-family:"Quicksand","Trebuchet MS",sans-serif;font-style:normal;font-weight:700;letter-spacing:-.045em;line-height:1;font-size:clamp(2.5rem,8vw,6.5rem);color:#fff7df;text-shadow:3px 3px #e32eb1,6px 6px #102a60;margin:0}
