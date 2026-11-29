@@ -18,6 +18,11 @@ import './beer.css'
 const keys:Record<string,keyof Input> = {ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'duck',KeyS:'duck'}
 const sounds:Record<Cue,AudioCue> = {jump:'pick',hit:'low',sip:'deal',over:'bluff'}
 const snapshot = (run:ReturnType<typeof newRun>)=>({beers:run.beers,distance:meters(run),drunk:Math.round(intoxication(run)*100),health:run.health,over:run.over})
+const soundPreferenceKey = 'jace-beer-run.sound'
+function savedSoundEnabled() {
+  try { return localStorage.getItem(soundPreferenceKey)!=='off' }
+  catch { return true }
+}
 
 export default function BeerRun({onBack}:{onBack:()=>void}) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -33,11 +38,11 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
   const dialogueTimer = useRef<number | undefined>(undefined)
   const [line,setLine] = useState('')
   const [started,setStarted] = useState(false)
-  const [muted,setMuted] = useState(false)
+  const [muted,setMuted] = useState(()=>!savedSoundEnabled())
   const [hud,setHud] = useState(()=>snapshot(run.current))
   const [endingFinished,setEndingFinished] = useState(false)
   const endingVideo = useRef<HTMLVideoElement>(null)
-  const soundEnabled = useRef(true)
+  const soundEnabled = useRef(!muted)
   const mutedForShare = useRef(false)
 
   useEffect(()=>{
@@ -184,7 +189,9 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
       soundEnabled.current=false
       void audio.current?.suspend().catch(()=>{})
       setMuted(true)
+      try { localStorage.setItem(soundPreferenceKey,'off') } catch {}
     } else {
+      try { localStorage.setItem(soundPreferenceKey,'on') } catch {}
       try {
         if (typeof AudioContext!=='undefined') audio.current??=new AudioContext()
         soundEnabled.current=true
@@ -234,7 +241,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
             <h2>{hud.over?'WASTED':'One more beer?'}</h2>
             <p>{hud.over?`${hud.beers} beers · ${hud.distance} m · The hallway wins.`:'Grab beers, dodge the furniture, and see how far you can get.'}</p>
             <button ref={restartButton} className="arc-btn primary" onClick={restart}>{hud.over?'Play Again':'Start run'}</button>
-            {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer" onClick={()=>{if(soundEnabled.current) {toggleSound();mutedForShare.current=true}}}>Share on X</a>}
+            {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer" onClick={()=>{if(soundEnabled.current) {soundEnabled.current=false;mutedForShare.current=true;void audio.current?.suspend().catch(()=>{});setMuted(true)}}}>Share on X</a>}
           </div>
         </div>}
       </div>
