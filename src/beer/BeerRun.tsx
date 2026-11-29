@@ -38,6 +38,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
   const [endingFinished,setEndingFinished] = useState(false)
   const endingVideo = useRef<HTMLVideoElement>(null)
   const soundEnabled = useRef(true)
+  const mutedForShare = useRef(false)
 
   useEffect(()=>{
     const node = canvas.current
@@ -148,6 +149,11 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     if (music.current) music.current.muted=muted
   },[muted])
   function restart() {
+    if (mutedForShare.current) {
+      mutedForShare.current=false
+      soundEnabled.current=true
+      setMuted(false)
+    }
     keyboard.current.clear()
     queuedJump.current=false
     window.clearTimeout(dialogueTimer.current)
@@ -173,6 +179,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
   }
 
   function toggleSound() {
+    mutedForShare.current=false
     if(soundEnabled.current) {
       soundEnabled.current=false
       void audio.current?.suspend().catch(()=>{})
@@ -191,7 +198,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
   }
 
   const siteUrl = new URL('.', window.location.href).href
-  const shareText = `I ran ${hud.distance} meters and grabbed ${hud.beers} ${hud.beers===1?'beer':'beers'} in Jace Beer Run! 🍺\nCan you beat my score?\n\nPlay from BushAi: ${siteUrl}\n#JaceBeerRun`
+  const shareText = `🍺 ${hud.beers} ${hud.beers===1?'beer':'beers'}, ${hud.distance}m in Jace Beer Run!\nCan you beat my score?\n\nPlay here: ${siteUrl}\n#JaceBeerRun`
   const shareUrl = `https://twitter.com/intent/tweet?${new URLSearchParams({text:shareText})}`
 
   return <main className="arcade beer-page">
@@ -227,7 +234,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
             <h2>{hud.over?'WASTED':'One more beer?'}</h2>
             <p>{hud.over?`${hud.beers} beers · ${hud.distance} m · The hallway wins.`:'Grab beers, dodge the furniture, and see how far you can get.'}</p>
             <button ref={restartButton} className="arc-btn primary" onClick={restart}>{hud.over?'Play Again':'Start run'}</button>
-            {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer" onClick={()=>{if(soundEnabled.current) toggleSound()}}>Share on X</a>}
+            {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer" onClick={()=>{if(soundEnabled.current) {toggleSound();mutedForShare.current=true}}}>Share on X</a>}
           </div>
         </div>}
       </div>

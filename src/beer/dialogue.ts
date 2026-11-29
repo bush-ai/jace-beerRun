@@ -1,91 +1,128 @@
-export const dialogue = [
-  "Mook's getting minimum wage.",
-  "Milk ain't paying bills.",
-  "Mook, you're benched.",
-  "Someone milk Mook.",
-  "Mook wants WHAT?",
-  "Coach Mook is cooked.",
-  "Put Mook on layaway.",
-  "Mook's got the keys?",
-  "Mook, fetch another.",
-  "Mook's contract expired.",
-  "Sas calls this hydration.",
-  "Sas, hold my beer.",
-  "Sas is a liability.",
-  "Sas started without me.",
-  "Where the hell's Sas?",
-  "Sas drank the budget.",
-  "Sas is still awake?",
-  "Sas, you're buying.",
-  "Never trust Sas sober.",
-  "Sas, we need bail.",
-  "Jerry's crying again.",
-  "Steelers still suck, Jerry.",
-  "Jerry, stay in Jersey.",
-  "Jerry wants a recount.",
-  "Nobody asked, Jerry.",
-  "Jerry's got another theory.",
-  "Jerry, mute your mic.",
-  "Jerry's off the rails.",
-  "Jerry, call the Steelers.",
-  "Jerry needs supervision.",
-  "Sweegy's coaching sober?",
-  "Fire Sweegy immediately.",
-  "Sweegy drew THAT up?",
-  "Sweegy's playbook is blank.",
-  "Sweegy, lose the clipboard.",
-  "Sweegy's fashion over fundamentals.",
-  "Sweegy needs a timeout.",
-  "Who's coaching this circus?",
-  "Sweegy, explain yourself.",
-  "Sweegy called a timeout?",
-  "Fear ain't cheap.",
-  "Lou raised the price.",
-  "Fear wants another bag.",
-  "Return of the bill.",
-  "Lou's got the keys.",
-  "Fear is inevitable.",
-  "Who paid for Fear?",
-  "Fear just doubled.",
-  "Lou runs this place.",
-  "The price went up.",
-  "I'm the damn GM.",
-  "Trade the whole roster.",
-  "Jace has left town.",
-  "Another round, another roster.",
-  "Where's my Brinks truck?",
-  "Put it on Bush.",
-  "I'm taking PTO.",
-  "Jace gone MIA.",
-  "This is a business expense.",
-  "We don't need practice.",
-  "Nobody answers to me.",
-  "I'm golfing tomorrow.",
-  "Merch sales look great.",
-  "Bush is a dynasty.",
-  "Who's paying these players?",
-  "That's above my paygrade.",
-  "Send it to accounting.",
-  "Call an owners meeting.",
-  "I own this circus.",
-  "Another beer, another crisis.",
-] as const
+export const dialogueCategories = {
+  mook: [
+    "Mook, milk the clock.",
+    "Who paid off Mook?",
+    "Mook's on the take.",
+    "Two percent effort, Mook.",
+    "Mook, where's my cut?",
+    "Milk money went missing.",
+    "Mook sold us out.",
+    "Mook's got two jobs.",
+    "Call Mook's lawyer.",
+    "Mook, you're too easy.",
+    "Mook's negotiating with cows.",
+    "The milkman's been compromised.",
+    "Mook, hand over the keys.",
+    "Mook's invoice looks suspicious.",
+    "Check Mook's offshore accounts.",
+  ],
+  sas: [
+    "Sas, you alive?",
+    "Sas already blacked out.",
+    "Sas drank the evidence.",
+    "Sas, that's my beer.",
+    "Sas is the designated drinker.",
+    "Sas, stop encouraging me.",
+    "Sas knows a guy.",
+    "Never give Sas authority.",
+    "Sas, we're being investigated.",
+    "Sas started the problem.",
+    "Sas, we're not insured.",
+    "Sas, delete the footage.",
+    "Somebody check Sas's pulse.",
+    "Sas, you're my lawyer.",
+    "Sas was never sober.",
+  ],
+  jerry: [
+    "Jerry, it's not rigged.",
+    "Jerry's filing another complaint.",
+    "Jerry, put Lucille down.",
+    "Jerry's calling the commissioner.",
+    "Jerry, nobody got screwed.",
+    "Steelers lost? Shocking.",
+    "Jerry, check the tape.",
+    "Jerry wants another investigation.",
+    "Jerry, lower your voice.",
+    "Jerry's typing a manifesto.",
+    "Jerry, we're on camera.",
+    "Jerry's demanding a recount.",
+    "Jerry, blame the refs.",
+    "Jerry, it's just scrims.",
+    "Jerry, you're not the GM.",
+  ],
+  sweegy: [
+    "Sweegy, draw something useful.",
+    "Sweegy, who approved that fit?",
+    "Swag Season got postponed.",
+    "Sweegy, put the clipboard down.",
+    "Sweegy's coaching from Pinterest.",
+    "Sweegy, we're down 0-3.",
+    "That's your strategy, Sweegy?",
+    "Sweegy, you're being traded.",
+    "Sweegy's got another hoodie.",
+    "Sweegy, where's the gameplay?",
+  ],
+  fear: [
+    "Fear wants HOW much?",
+    "Lou, that's not happening.",
+    "The price went up? AGAIN?",
+    "Fear's got surge pricing.",
+    "Lou's negotiating against herself.",
+    "Another Fear reunion?",
+    "Put Fear on installments.",
+    "Fear's contract needs therapy.",
+    "Lou, I'm not Brinks.",
+    "Fear just sent another invoice.",
+  ],
+  jace: [
+    "Trade everybody. Keep the beer.",
+    "This round's tax deductible.",
+    "I'm working remotely. From Miami.",
+    "Somebody call Nikki Numbers.",
+    "The Brinks truck is empty.",
+    "I can't fire myself.",
+    "This counts as scouting.",
+    "We lost? Drop new merch.",
+    "I answer to absolutely nobody.",
+    "I'm putting Bush on Craigslist.",
+    "Emergency owners meeting. Again.",
+    "Nobody tell the sponsors.",
+    "We're rebuilding. Again.",
+    "Bush C needs Bush D.",
+    "Where's my golden parachute?",
+    "I should've stayed golfing.",
+    "Tell Gush we're hiring.",
+    "The roster can wait.",
+    "I'm the damn Mad King.",
+    "Put that on my tab.",
+    "Another beer, another buyout.",
+    "I need an exit strategy.",
+    "This is elite leadership.",
+    "My accountant drinks too.",
+    "Promote the beer to GM.",
+  ],
+} as const
+
+const entries = Object.entries(dialogueCategories).flatMap(([category, lines]) =>
+  lines.map(line => ({category, line})),
+)
+export const dialogue = entries.map(entry => entry.line)
 
 export function createDialogueDeck(random = Math.random) {
-  let remaining: string[] = []
-  let previous: string | undefined
+  let remaining: typeof entries = []
+  let previousCategory: string | undefined
   return () => {
     if (!remaining.length) {
-      remaining = [...dialogue]
+      remaining = [...entries]
       for (let i = remaining.length - 1; i > 0; i--) {
         const j = Math.floor(random() * (i + 1))
         ;[remaining[i], remaining[j]] = [remaining[j], remaining[i]]
       }
-      if (remaining[remaining.length - 1] === previous) {
-        ;[remaining[0], remaining[remaining.length - 1]] = [remaining[remaining.length - 1], remaining[0]]
-      }
     }
-    previous = remaining.pop()!
-    return previous
+    let index = remaining.findIndex(entry => entry.category !== previousCategory)
+    if (index === -1) index = 0
+    const [chosen] = remaining.splice(index, 1)
+    previousCategory = chosen.category
+    return chosen.line
   }
 }
