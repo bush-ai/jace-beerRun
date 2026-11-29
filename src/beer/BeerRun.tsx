@@ -2,9 +2,10 @@ import {useEffect,useRef,useState} from 'react'
 import jaceUrl from '../art/jace.png'
 import logoUrl from '../art/logo.jpg'
 import {playCue,type Cue as AudioCue} from '../episode/audio'
-import {HEIGHT,WIDTH,intoxication,jumpHeight,meters,newRun,stepFrame,tick,type Cue,type Input} from './runner'
+import {HEIGHT,WIDTH,clearJumpBuffer,intoxication,jumpHeight,meters,newRun,stepFrame,tick,type Cue,type Input} from './runner'
 import {drawRoad} from './road'
 import {createDialogueDeck} from './dialogue'
+import {saveScore} from './scores'
 import backdropUrl from '../art/miami-background.png?url'
 import bannerUrl from '../art/bush-banner-simple.png?url'
 import endingUrl from '../art/jace-ending.mov?url'
@@ -66,7 +67,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     let accumulator = 0
     let frame = 0
     let oldHud = snapshot(run.current)
-    const clearInput = () => {keyboard.current.clear();queuedJump.current=false;accumulator=0;previous=0}
+    const clearInput = () => {keyboard.current.clear();queuedJump.current=false;clearJumpBuffer(run.current);accumulator=0;previous=0}
     const handleDown = (event:KeyboardEvent) => {
       if (!started||run.current.over||!keys[event.code]||event.altKey||event.ctrlKey||event.metaKey) return
       if (event.code==='Space'&&event.target instanceof HTMLButtonElement) return
@@ -85,7 +86,9 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
       for(const code of keyboard.current) input[keys[code]]=true
       accumulator = stepFrame(accumulator,elapsed,()=>{
         const beersBefore = game.beers
+        const wasOver = game.over
         tick(game,{...input,jump:input.jump||queuedJump.current})
+        if (!wasOver&&game.over) saveScore({beers:game.beers,distance:meters(game)})
         if(game.beers>beersBefore) {
           setLine(dialogueDeck.current())
           window.clearTimeout(dialogueTimer.current)
@@ -107,11 +110,13 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
         sprite.current.dataset.ghost=String(!motion.matches&&(game.beers>=5&&(game.afterDrink>.28||Math.sin(game.time*2.7)>.78)))
         sprite.current.style.left=`${position.x/viewWidth*100}%`
         sprite.current.style.top=`${(position.y-jumpHeight(game))/HEIGHT*100}%`
-        sprite.current.style.setProperty('--tilt',`${motion.matches?0:Math.max(-15,Math.min(15,game.vx*2))+(Math.sin(game.time*8)*30+Math.sin(game.time*13)*8)*intoxication(game)+Math.sin(game.afterDrink*19)*game.afterDrink*18}deg`)
+        const sway=intoxication(game)
+        sprite.current.style.setProperty('--tilt',`${motion.matches?0:Math.max(-15,Math.min(15,game.vx*2))+(Math.sin(game.time*5)*26+Math.sin(game.time*8)*6)*sway+Math.sin(game.afterDrink*19)*game.afterDrink*18}deg`)
+        sprite.current.style.setProperty('--sway',`${motion.matches?0:Math.sin(game.time*5)*sway*5}%`)
         sprite.current.style.setProperty('--flicker',String(!motion.matches&&game.invincible>.1&&!game.over&&Math.floor(game.time*15)%2 ? .48 : 1))
       }
       if(popup.current) {
-        popup.current.textContent=!game.over&&game.popup==='OOF!'?game.popup:''
+        popup.current.textContent=!game.over&&(game.popup==='OOF!'||game.popup==='MISSED BEER!')?game.popup:''
         popup.current.style.opacity=String(Math.min(1,game.popupAge*4))
         popup.current.style.left=`${Math.max(15,Math.min(85,position.x/viewWidth*100))}%`
         popup.current.style.top=`${(position.y-jumpHeight(game)-86-Math.max(0,1.1-game.popupAge)*20)/HEIGHT*100}%`
@@ -222,7 +227,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
       <div className="beer-dialogue-slot" aria-live="polite" aria-atomic="true">
         {line&&!hud.over&&<div className="beer-dialogue">{line}</div>}
       </div>
-      <div className="beer-viewport" ref={viewport} tabIndex={-1} aria-label="Beer Run playfield">
+      <div className={`beer-viewport ${!started?'beer-viewport--intro':''}`} ref={viewport} tabIndex={-1} aria-label="Beer Run playfield">
         <canvas ref={canvas} width={WIDTH} height={HEIGHT} aria-hidden="true"/>
         <div className="beer-sprite" ref={sprite} aria-hidden="true"><div className="beer-actor">
           <img className="beer-jace" src={jaceUrl} alt="" draggable={false}/>
@@ -236,15 +241,25 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
           <button className="arc-btn beer-skip" onClick={()=>setEndingFinished(true)}>Skip video</button>
         </div>}
         {(!started||(hud.over&&endingFinished))&&<div className={`beer-overlay ${hud.over?'beer-overlay--crash':''}`}>
-          <div className="beer-card">{hud.over&&<span className="arc-kicker">RUN OVER</span>}
+          <div className={`beer-card ${!started?'beer-card--intro':''}`}>{hud.over&&<span className="arc-kicker">RUN OVER</span>}
             <h2>{hud.over?'WASTED':'One more beer?'}</h2>
-            <p>{hud.over?`${hud.beers} beers · ${hud.distance} m · The hallway wins.`:'Grab beers, dodge the furniture, and see how far you can get.'}</p>
+            {hud.over?<p>{`${hud.beers} beers · ${hud.distance} m · The hallway wins.`}</p>:<section className="beer-guide" aria-label="How to play">
+        <h2>How to play</h2>
+        <p>Jace runs automatically. Collect beers and dodge obstacles—three missed beers or hits combined end the run.</p>
+        <div className="beer-guide-items">
+          <div><span className="beer-guide-art"><svg viewBox="0 0 48 64" aria-hidden="true"><rect x="12" y="9" width="24" height="44" rx="5" fill="#f75bd2" stroke="#211126" strokeWidth="3"/><rect x="13" y="7" width="22" height="7" rx="2" fill="#faf2d2"/><path d="M24 19 32 39H16Z" fill="#66f5ff"/></svg></span><strong>Collect</strong><span>Run into beers</span></div>
+          <div><span className="beer-guide-art beer-guide-obstacles"><img src={milkUrl} alt=""/><img src={merchUrl} alt=""/><img src={chairUrl} alt=""/><img src={cablesUrl} alt=""/></span><strong>Jump over</strong><span>Milk crates, boxes, chairs and cables</span></div>
+          <div><span className="beer-guide-art"><img src={bannerUrl} alt=""/></span><strong>Duck under</strong><span>Bush banners</span></div>
+        </div>
+        <p>Use <b>← / →</b> or <b>A / D</b> to change lanes. Press <b>Space, ↑ or W</b> to jump; hold it to jump longer. Tap or hold <b>↓ or S</b> to duck; release and press again after a long duck.</p>
+      </section>}
             <button ref={restartButton} className="arc-btn primary" onClick={restart}>{hud.over?'Play Again':'Start run'}</button>
             {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer" onClick={()=>{if(soundEnabled.current) {soundEnabled.current=false;mutedForShare.current=true;void audio.current?.suspend().catch(()=>{});setMuted(true)}}}>Share on X</a>}
+            {hud.over&&<button className="arc-btn beer-home" onClick={onBack}>Home</button>}
           </div>
         </div>}
       </div>
-      <p className="beer-keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> Switch lanes <span>·</span> Tap <kbd>↑</kbd>, <kbd>W</kbd> or <kbd>Space</kbd> to hop, hold to jump longer <span>·</span> Hold <kbd>↓</kbd> or <kbd>S</kbd> to duck</p>
+      <p className="beer-keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> Switch lanes <span>·</span> Tap <kbd>↑</kbd>, <kbd>W</kbd> or <kbd>Space</kbd> to hop, hold to jump longer <span>·</span> Tap or hold <kbd>↓</kbd> or <kbd>S</kbd> to duck; release before ducking again</p>
     </div>
   </main>
 }

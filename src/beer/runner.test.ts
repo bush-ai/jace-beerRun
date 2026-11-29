@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest'
-import {newRun,pattern,speed,stepFrame,tick,type Input,type Run} from './runner'
+import {clearJumpBuffer,createCourse,newRun,pattern,speed,stepFrame,tick,type Input,type Run} from './runner'
 import {playerY,project} from './road'
 const idle:Input={left:false,right:false,jump:false,duck:false}
 const advance=(run:Run,steps:number,input=idle)=>{
@@ -8,7 +8,7 @@ const advance=(run:Run,steps:number,input=idle)=>{
 describe('Endless Beer Run',()=>{
   it('matches at 30, 60, and 120 FPS',()=>{
     const simulate=(fps:number)=>{
-      const run=newRun()
+      const run=newRun(42)
       let accumulator=0
       for(let frame=0;frame<10*fps;frame++) {
         accumulator=stepFrame(accumulator,1/fps,()=>tick(run,{...idle,right:run.time>=2&&run.time<2.25}))
@@ -37,7 +37,7 @@ describe('Endless Beer Run',()=>{
     expect(speed(1)-speed(0)).toBeGreaterThan(7)
     expect(speed(2)/speed(0)).toBeLessThan(1.2)
     for(let index=0;index<12;index++) {
-      expect(pattern(index,2,400).filter(item=>item.kind!=='beer')).toHaveLength(1)
+      expect(pattern(createCourse(index),index,2,400).filter(item=>item.kind!=='beer')).toHaveLength(1)
     }
   })
   it('changes one lane per press and collects beers without pausing',()=>{
@@ -65,17 +65,18 @@ describe('Endless Beer Run',()=>{
     expect(encounter('crate',idle)).toBe(2)
     expect(encounter('crate',{...idle,jump:true})).toBe(3)
   })
-  it('keeps a safe lane in every pattern and allows crossing at top speed',()=>{
+  it('keeps a safe route in every pattern and allows crossing at top speed',()=>{
     for(let beers=0;beers<=20;beers++) {
       for(let index=0;index<30;index++) {
-        const row=pattern(index,beers,400)
+        const course=createCourse(index)
+        const row=pattern(course,index,beers,400)
         const blocked=new Set(row.filter(item=>item.kind!=='beer').map(item=>item.lane))
         const safe=[0,1,2].filter(lane=>!blocked.has(lane))
-        expect(safe.length).toBeGreaterThan(0)
-        expect(row.filter(item=>item.kind==='beer').every(item=>safe.includes(item.lane))).toBe(true)
+        if(!safe.length) expect(course.safeLane).toBe(1)
+        expect(row.filter(item=>item.kind==='beer').every(item=>item.lane===course.safeLane)).toBe(true)
       }
     }
-    const run=newRun()
+    const run=newRun(42)
     run.beers=18
     run.x=0
     run.lane=0
@@ -94,6 +95,55 @@ describe('Endless Beer Run',()=>{
     const distance=run.distance
     advance(run,120)
     expect(run.distance).toBe(distance)
+  })
+  it('counts missed beers and obstacle hits together, once per item',()=>{
+    const run=newRun(1)
+    run.nextAt=Infinity
+    run.items=[
+      {at:40,lane:0,kind:'beer'},
+      {at:400,lane:1,kind:'crate'},
+      {at:750,lane:0,kind:'beer'},
+    ]
+    advance(run,60)
+    expect(run.health).toBe(2)
+    expect(run.popup).toBe('MISSED BEER!')
+    advance(run,120)
+    expect(run.health).toBe(2)
+    advance(run,500)
+    expect([run.health,run.over]).toEqual([0,true])
+    expect(run.items.filter(item=>item.kind==='beer'&&!item.resolved)).toHaveLength(0)
+  })
+  it('does not penalize collected beers',()=>{
+    const run=newRun(1)
+    run.nextAt=Infinity
+    run.items=[{at:40,lane:1,kind:'beer'}]
+    advance(run,100)
+    expect(run.beers).toBe(1)
+    expect(run.health).toBe(3)
+  })
+  it('counts a missed beer followed by a nearby hit as one recovery',()=>{
+    const run=newRun(1)
+    run.nextAt=Infinity
+    run.items=[{at:40,lane:0,kind:'beer'},{at:100,lane:1,kind:'crate'}]
+    advance(run,100)
+    expect(run.health).toBe(2)
+    expect(run.invincible).toBeGreaterThan(0)
+  })
+  it('ignores missed beers during hit recovery, then counts them again',()=>{
+    const run=newRun(1)
+    run.nextAt=Infinity
+    run.items=[{at:40,lane:1,kind:'crate'},{at:80,lane:0,kind:'beer'},{at:400,lane:0,kind:'beer'}]
+    advance(run,100)
+    expect(run.health).toBe(2)
+    advance(run,180)
+    expect(run.health).toBe(1)
+  })
+  it('counts consecutive missed beers separately without a hit',()=>{
+    const run=newRun(1)
+    run.nextAt=Infinity
+    run.items=[40,80,120].map(at=>({at,lane:0,kind:'beer'}))
+    advance(run,150)
+    expect([run.health,run.over]).toEqual([0,true])
   })
   it('makes taps shorter than held jumps and lands even when Jump stays held',()=>{
     const measure=(holdSteps:number)=>{
@@ -149,7 +199,11 @@ describe('Endless Beer Run',()=>{
         ?? run.requestedLane
       const left=safeLane<run.requestedLane&&!run.previous.left
       const right=safeLane>run.requestedLane&&!run.previous.right
-      tick(run,{...idle,left,right})
+      const action=row.find(item=>item.kind!=='beer'&&item.lane===safeLane)
+      const gap=(next?.at ?? Infinity)-run.distance
+      const jump=!!action&&action.kind!=='banner'&&gap<=140
+      const duck=!!action&&action.kind==='banner'&&gap<=100
+      tick(run,{left,right,jump,duck})
     }
     expect(run.beers).toBe(19)
     expect(run.health).toBe(3)

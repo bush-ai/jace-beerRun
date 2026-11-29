@@ -1,4 +1,4 @@
-﻿import {HEIGHT,LOOKAHEAD,PASS_DISTANCE,type Run} from './runner'
+﻿import {HEIGHT,LOOKAHEAD,PASS_DISTANCE,intoxication,type Run} from './runner'
 
 const horizon=88
 export const playerY=348
@@ -41,7 +41,8 @@ export function project(width:number,center:number,lane:number,gap:number) {
 export function drawRoad(ctx:CanvasRenderingContext2D,run:Run,art:HTMLImageElement,banner:HTMLImageElement,obstacles:Record<string,HTMLImageElement>,reduce:boolean) {
   const width=ctx.canvas.width
   const wobble=reduce?0:Math.min(1,Math.max(0,(run.beers-2)/10))
-  const center=width/2+Math.sin(run.time*2)*wobble*13+Math.sin(run.stumble*35)*run.stumble*wobble*9
+  const roadSway=(Math.sin(run.time*2)*13+(Math.sin(run.time*1.35)*width*.035+Math.sin(run.time*2.7)*width*.012)*intoxication(run))*wobble
+  const center=width/2+roadSway+Math.sin(run.stumble*35)*run.stumble*wobble*9
   const point=(lane:number,gap:number)=>project(width,center,lane,gap)
   ctx.fillStyle='#10132c'
   ctx.fillRect(0,0,width,HEIGHT)

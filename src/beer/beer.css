@@ -10,7 +10,7 @@
 .beer-viewport{position:relative;isolation:isolate;overflow:hidden;border:3px solid #6e5085;border-radius:10px;background:#301e3c;aspect-ratio:24/11;touch-action:none}
 .beer-viewport canvas{display:block;width:100%;height:100%}
 .beer-sprite{position:absolute;left:12.5%;top:81%;width:7.4%;height:22%;transform:translate(-50%,-100%);pointer-events:none;opacity:var(--flicker,1)}
-.beer-actor{position:absolute;inset:0;transform:scaleX(var(--face,1)) rotate(var(--tilt,0deg));transform-origin:50% 92%}
+.beer-actor{position:absolute;inset:0;transform:translateX(var(--sway,0%)) scaleX(var(--face,1)) rotate(var(--tilt,0deg));transform-origin:50% 92%}
 .beer-actor img{position:absolute;left:50%;bottom:-3.5%;height:106%;width:auto;max-width:none;transform:translateX(-50%);pointer-events:none}
 .beer-jace{transform-origin:50% 95%;z-index:1}
 .beer-can{display:none;position:absolute;z-index:2;left:70%;top:34%;width:20%;height:26%;font:900 clamp(.36rem,1vw,.7rem) system-ui;text-align:center;color:#321a39;background:#ff9b52;border:2px solid #29152c;border-radius:4px}
@@ -70,4 +70,20 @@
 .beer-dialogue-slot{height:58px;display:flex;align-items:center;justify-content:center;margin:3px 0 8px}
 .beer-dialogue{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:min(100%,420px);max-height:50px;padding:7px 14px;border:2px solid #72eafa;border-radius:12px;background:#15132d;color:#fff;font:700 clamp(.88rem,2vw,1rem)/1.25 "Quicksand","Trebuchet MS",sans-serif;text-align:center;box-shadow:0 3px #c538ac}
 .beer-share{display:inline-block;margin-left:8px;text-decoration:none}
+.beer-home{margin-left:8px}
 .beer-share:focus-visible{outline:2px solid #69f5ff;outline-offset:3px}
+.beer-guide{background:#101329;border:1px solid #694782;border-radius:10px;padding:14px;margin:0 0 12px;text-align:center}
+.beer-guide h2{font-size:1.1rem;margin:0;color:#7df8ff;text-transform:uppercase}
+.beer-guide p{margin:7px auto;color:#f4e4eb;line-height:1.4;font-size:.9rem}
+.beer-guide-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.beer-guide-items>div{display:flex;flex-direction:column;align-items:center;gap:3px;background:#201a39;border:1px solid #504173;border-radius:8px;padding:8px;font-size:.82rem;line-height:1.25}
+.beer-guide-items strong{color:#7df8ff;font-size:.94rem}
+.beer-guide-art{height:58px;display:flex;align-items:center;justify-content:center;width:100%}
+.beer-guide-art img,.beer-guide-art svg{height:100%;max-width:100%;object-fit:contain}
+.beer-guide-obstacles img{width:25%;height:auto;max-height:58px}
+.beer-viewport--intro{min-height:490px}
+.beer-viewport--intro canvas{position:absolute;inset:0;height:100%}
+.beer-card--intro{width:min(100%,680px);max-height:100%;overflow-y:auto}
+.beer-card--intro .beer-guide{background:transparent;border:0;padding:0;margin:8px 0}
+@media(max-width:620px){.beer-guide{padding:10px}.beer-guide-items>div{padding:6px 3px;font-size:.72rem}.beer-guide-items strong{font-size:.82rem}.beer-guide p{font-size:.8rem}}
+@media(max-width:620px){.beer-viewport--intro{min-height:500px}.beer-card--intro{padding:12px}}

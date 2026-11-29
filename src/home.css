@@ -35,3 +35,11 @@
 .home-copy strong{text-transform:none;font-size:clamp(2.5rem,8vw,6.5rem)}
 .home-game{margin-top:clamp(20px,5vw,48px);min-height:clamp(380px,54vw,570px)}
 .home-copy h1{font-family:"Quicksand","Trebuchet MS",sans-serif;font-style:normal;font-weight:700;letter-spacing:-.045em;line-height:1;font-size:clamp(2.5rem,8vw,6.5rem);color:#fff7df;text-shadow:3px 3px #e32eb1,6px 6px #102a60;margin:0}
+.home-scores{margin-top:24px;padding:18px 20px;background:#101329;border:1px solid #694782;border-radius:12px;color:#f4e4eb}
+.home-scores-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.home-scores h2{font-size:1.2rem;margin:0;color:#7df8ff}
+.home-scores p{font-size:.85rem;margin:5px 0;color:#d6c8f2}
+.home-scores button{background:#25203f;border:1px solid #8b5b9b;border-radius:6px;color:#fff;padding:7px 10px;cursor:pointer}
+.home-scores ol{margin:12px 0 0;padding-left:2em}
+.home-scores li{padding:5px 4px;border-top:1px solid #504173}
+.home-scores li span:last-child{float:right;color:#bceff6}

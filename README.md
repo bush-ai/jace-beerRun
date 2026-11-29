@@ -4,7 +4,7 @@ A browser arcade for the Telluride Bush, starting with Jace Beer Run.
 
 ## Local development
 
-Choose **Play Beer Run**. Jace runs automatically. Tap **A/D** or **Left/Right** to switch lanes, press **Space** or **Up** to jump, and hold **Down** or **S** to duck. Grab beers as you go. Three hits end the run.
+Choose **Play Beer Run**. Jace runs automatically. Tap **A/D** or **Left/Right** to switch lanes, press **Space**, **W**, or **Up** to jump, and tap or hold **Down** or **S** to duck. Ducks end automatically after a short hold; release and press again to duck again. Grab beers as you go. Three missed beers or obstacle hits combined end the run.
 
 Use Node.js 22.12 or newer.
 
