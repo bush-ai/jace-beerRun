@@ -147,13 +147,6 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     if (endingVideo.current) endingVideo.current.muted=muted
     if (music.current) music.current.muted=muted
   },[muted])
-  useEffect(()=>{
-    if (hud.over&&endingFinished&&music.current) {
-      music.current.pause()
-      music.current.currentTime=0
-    }
-  },[hud.over,endingFinished])
-
   function restart() {
     keyboard.current.clear()
     queuedJump.current=false
@@ -234,11 +227,11 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
             <h2>{hud.over?'WASTED':'One more beer?'}</h2>
             <p>{hud.over?`${hud.beers} beers · ${hud.distance} m · The hallway wins.`:'Grab beers, dodge the furniture, and see how far you can get.'}</p>
             <button ref={restartButton} className="arc-btn primary" onClick={restart}>{hud.over?'Play Again':'Start run'}</button>
-            {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer">Share on X</a>}
+            {hud.over&&<a className="arc-btn beer-share" href={shareUrl} target="_blank" rel="noopener noreferrer" onClick={()=>{if(soundEnabled.current) toggleSound()}}>Share on X</a>}
           </div>
         </div>}
       </div>
-      <p className="beer-keys"><kbd>←</kbd> <kbd>→</kbd> Switch lanes <span>·</span> Tap <kbd>Space</kbd> to hop, hold to jump longer <span>·</span> Hold <kbd>↓</kbd> to duck</p>
+      <p className="beer-keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> Switch lanes <span>·</span> Tap <kbd>↑</kbd>, <kbd>W</kbd> or <kbd>Space</kbd> to hop, hold to jump longer <span>·</span> Hold <kbd>↓</kbd> or <kbd>S</kbd> to duck</p>
     </div>
   </main>
 }
