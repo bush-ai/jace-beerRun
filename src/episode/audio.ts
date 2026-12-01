@@ -4,7 +4,7 @@ const sequences = {
 }
 export type Cue = keyof typeof sequences
 
-export function playCue(context:AudioContext,cue:Cue) {
+export function playCue(context:AudioContext,cue:Cue,destination:AudioNode=context.destination) {
   void context.resume().catch(()=>{})
   sequences[cue].forEach((frequency,index)=>{
     if (!frequency) return
@@ -16,7 +16,7 @@ export function playCue(context:AudioContext,cue:Cue) {
     volume.gain.setValueAtTime(.028,start)
     volume.gain.exponentialRampToValueAtTime(.001,start+.12)
     voice.connect(volume)
-    volume.connect(context.destination)
+    volume.connect(destination)
     voice.start(start)
     voice.stop(start+.13)
   })

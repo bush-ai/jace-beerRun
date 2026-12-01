@@ -87,3 +87,8 @@
 .beer-card--intro .beer-guide{background:transparent;border:0;padding:0;margin:8px 0}
 @media(max-width:620px){.beer-guide{padding:10px}.beer-guide-items>div{padding:6px 3px;font-size:.72rem}.beer-guide-items strong{font-size:.82rem}.beer-guide p{font-size:.8rem}}
 @media(max-width:620px){.beer-viewport--intro{min-height:500px}.beer-card--intro{padding:12px}}
+
+.beer-volume-control{display:flex;align-items:center;gap:6px;color:#eaf8ff;font-size:.77rem;white-space:nowrap}
+.beer-volume-control input{width:92px;accent-color:#7df8ff;cursor:pointer}
+.beer-volume-control output{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.beer-volume-control{gap:3px;font-size:.67rem}.beer-volume-control input{width:62px}.beer-volume-control output{min-width:2.7em}}

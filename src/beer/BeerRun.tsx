@@ -20,9 +20,16 @@ const keys:Record<string,keyof Input> = {ArrowLeft:'left',KeyA:'left',ArrowRight
 const sounds:Record<Cue,AudioCue> = {jump:'pick',hit:'low',sip:'deal',over:'bluff'}
 const snapshot = (run:ReturnType<typeof newRun>)=>({beers:run.beers,distance:meters(run),drunk:Math.round(intoxication(run)*100),health:run.health,over:run.over})
 const soundPreferenceKey = 'jace-beer-run.sound'
+const volumePreferenceKey = 'jace-beer-run.volume'
 function savedSoundEnabled() {
   try { return localStorage.getItem(soundPreferenceKey)!=='off' }
   catch { return true }
+}
+function savedVolume() {
+  try {
+    const value=Number(sessionStorage.getItem(volumePreferenceKey))
+    return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1
+  } catch { return 1 }
 }
 
 export default function BeerRun({onBack}:{onBack:()=>void}) {
@@ -34,17 +41,30 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
   const keyboard = useRef(new Set<string>())
   const queuedJump = useRef(false)
   const audio = useRef<AudioContext|null>(null)
+  const effectVolume = useRef<GainNode|null>(null)
   const music = useRef<HTMLAudioElement>(null)
   const dialogueDeck = useRef(createDialogueDeck())
   const dialogueTimer = useRef<number | undefined>(undefined)
   const [line,setLine] = useState('')
   const [started,setStarted] = useState(false)
   const [muted,setMuted] = useState(()=>!savedSoundEnabled())
+  const [volume,setVolume] = useState(savedVolume)
   const [hud,setHud] = useState(()=>snapshot(run.current))
   const [endingFinished,setEndingFinished] = useState(false)
   const endingVideo = useRef<HTMLVideoElement>(null)
   const soundEnabled = useRef(!muted)
   const mutedForShare = useRef(false)
+
+  function getAudioContext() {
+    if (typeof AudioContext==='undefined') return null
+    if (!audio.current) {
+      audio.current=new AudioContext()
+      effectVolume.current=audio.current.createGain()
+      effectVolume.current.gain.value=volume
+      effectVolume.current.connect(audio.current.destination)
+    }
+    return audio.current
+  }
 
   useEffect(()=>{
     const node = canvas.current
@@ -95,7 +115,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
           dialogueTimer.current=window.setTimeout(()=>setLine(''),1800)
         }
         queuedJump.current=false
-        if(game.cue&&soundEnabled.current&&audio.current) playCue(audio.current,sounds[game.cue])
+        if(game.cue&&soundEnabled.current&&audio.current) playCue(audio.current,sounds[game.cue],effectVolume.current??audio.current.destination)
       })
       const next = snapshot(game)
       if(next.beers!==oldHud.beers||next.distance!==oldHud.distance||next.health!==oldHud.health||next.over!==oldHud.over) {
@@ -158,6 +178,12 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     if (endingVideo.current) endingVideo.current.muted=muted
     if (music.current) music.current.muted=muted
   },[muted])
+  useEffect(()=>{
+    if (music.current) music.current.volume=volume
+    if (endingVideo.current) endingVideo.current.volume=volume
+    if (effectVolume.current&&audio.current) effectVolume.current.gain.setTargetAtTime(volume,audio.current.currentTime,.015)
+    try { sessionStorage.setItem(volumePreferenceKey,String(volume)) } catch {}
+  },[volume])
   function restart() {
     if (mutedForShare.current) {
       mutedForShare.current=false
@@ -179,8 +205,8 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     }
     if (soundEnabled.current&&typeof AudioContext!=='undefined') {
       try {
-        audio.current??=new AudioContext()
-        void audio.current.resume().catch(()=>{})
+        const context=getAudioContext()
+        void context?.resume().catch(()=>{})
       } catch {
         // Music can still play when synthesized effects are unavailable.
       }
@@ -198,10 +224,10 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
     } else {
       try { localStorage.setItem(soundPreferenceKey,'on') } catch {}
       try {
-        if (typeof AudioContext!=='undefined') audio.current??=new AudioContext()
+        const context=getAudioContext()
         soundEnabled.current=true
         setMuted(false)
-        if (audio.current) playCue(audio.current,'pick')
+        if (context) playCue(context,'pick',effectVolume.current??context.destination)
       } catch {
         soundEnabled.current=true
         setMuted(false)
@@ -215,7 +241,7 @@ export default function BeerRun({onBack}:{onBack:()=>void}) {
   return <main className="arcade beer-page">
     <audio ref={music} src={musicUrl} loop preload="auto"/>
     <header className="arc-header"><button className="arc-brand" onClick={onBack} aria-label="BushAi home"><img className="brand-logo" src={logoUrl} alt=""/><span className="brand-name">Bush<b>Ai</b></span></button>
-      <div className="arc-settings"><button onClick={event=>{toggleSound();if(event.detail>0&&started&&!hud.over) viewport.current?.focus()}} aria-pressed={!muted}>{muted?'Sound off':'Sound on'}</button><button onClick={onBack}>Home</button></div></header>
+      <div className="arc-settings"><label className="beer-volume-control" htmlFor="beer-volume"><span>Volume</span><input id="beer-volume" type="range" min="0" max="100" step="1" value={Math.round(volume*100)} aria-valuetext={`${Math.round(volume*100)} percent`} onChange={event=>setVolume(Number(event.target.value)/100)}/><output htmlFor="beer-volume">{Math.round(volume*100)}%</output></label><button onClick={event=>{toggleSound();if(event.detail>0&&started&&!hud.over) viewport.current?.focus()}} aria-pressed={!muted}>{muted?'Sound off':'Sound on'}</button><button onClick={onBack}>Home</button></div></header>
     <div className="arc-shell">
       <div className="arc-title"><div><h1>Jace Beer Run</h1></div></div>
       <div className="beer-hud">
